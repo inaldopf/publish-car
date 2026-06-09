@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0a0a0f">
+  <title>PeçaPrice — Precificador Inteligente</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="src/styles/base.css">
+  <link rel="stylesheet" href="src/styles/layout.css">
+  <link rel="stylesheet" href="src/styles/components.css">
+  <link rel="stylesheet" href="src/styles/animations.css">
+</head>
+<body>
+
+<div class="header">
+  <div class="logo">Peça<span>Price</span></div>
+  <div style="display:flex;align-items:center;gap:8px;">
+    <button class="api-key-btn" id="apiKeyBtn" title="Configurar API Key">⚙</button>
+    <div class="badge">IA + ML</div>
+  </div>
+</div>
+
+<div class="tab-bar">
+  <div class="tab-btn active" id="tab-analisar">Analisar</div>
+  <div class="tab-btn" id="tab-monitor">Monitor <span class="tab-count" id="monitorCount">0</span></div>
+</div>
+
+<!-- ABA ANALISAR -->
+<div class="tab-page active" id="page-analisar">
+<div class="main">
+
+  <div class="upload-zone" id="uploadZone">
+    <div class="upload-icon">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+    </div>
+    <div class="upload-title">Tire uma foto da peça</div>
+    <div class="upload-sub">Foto clara, boa iluminação<br>aumenta a precisão da IA</div>
+    <button class="upload-btn" id="uploadBtn">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+      Enviar foto
+    </button>
+    <img class="preview-img" id="previewImg" style="display:none;" alt="Peça">
+    <button class="change-photo" id="changePhoto" style="display:none;">Trocar foto</button>
+    <input type="file" id="fileInput" accept="image/*" capture="environment">
+  </div>
+
+  <div class="condition-card">
+    <div class="condition-label">Estado da peça</div>
+    <div class="condition-options">
+      <div class="condition-opt selected" id="cond-novo">
+        <div class="condition-opt-icon">✨</div>
+        <div class="condition-opt-name">Novo</div>
+        <div class="condition-opt-sub">Na embalagem</div>
+      </div>
+      <div class="condition-opt" id="cond-seminovo">
+        <div class="condition-opt-icon">🔧</div>
+        <div class="condition-opt-name">Semi-novo</div>
+        <div class="condition-opt-sub">Pouco uso</div>
+      </div>
+      <div class="condition-opt" id="cond-usado">
+        <div class="condition-opt-icon">⚙️</div>
+        <div class="condition-opt-name">Usado</div>
+        <div class="condition-opt-sub">Com desgaste</div>
+      </div>
+    </div>
+  </div>
+
+  <button class="analyze-btn" id="analyzeBtn" disabled>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    Analisar peça e buscar preços
+  </button>
+
+  <div class="loading-card" id="loadingCard">
+    <div class="loading-step" id="step1"><div class="step-dot"></div>Identificando a peça com visão IA...</div>
+    <div class="loading-step" id="step2"><div class="step-dot"></div>Pesquisando preços no Mercado Livre...</div>
+    <div class="loading-step" id="step3"><div class="step-dot"></div>Calculando preço recomendado...</div>
+    <div class="loading-step" id="step4"><div class="step-dot"></div>Gerando título e descrição do anúncio...</div>
+  </div>
+
+  <div class="results" id="results">
+
+    <div class="piece-card" id="pieceCard">
+      <div class="piece-header">
+        <div class="piece-name" id="pieceName">—</div>
+        <div class="confidence-badge conf-high" id="confidenceBadge">Alta confiança</div>
+      </div>
+      <div class="piece-desc" id="pieceDesc">—</div>
+      <div class="prices-grid" style="margin-top:16px;">
+        <div class="price-item"><div class="price-label">Mínimo</div><div class="price-value price-min" id="priceMin">—</div></div>
+        <div class="price-item"><div class="price-label">Média</div><div class="price-value price-avg" id="priceAvg">—</div></div>
+        <div class="price-item"><div class="price-label">Máximo</div><div class="price-value price-max" id="priceMax">—</div></div>
+      </div>
+      <div class="bar-chart" id="barChart"></div>
+    </div>
+
+    <div class="recommended-card">
+      <div class="rec-label">💡 Preço recomendado para anunciar</div>
+      <div class="rec-price" id="recPrice">—</div>
+      <div class="rec-reason" id="recReason">—</div>
+    </div>
+
+    <div class="market-card">
+      <div class="section-title">Comparativo de mercado <span id="listingsCount"></span></div>
+      <div id="marketList">—</div>
+    </div>
+
+    <div class="ad-card">
+      <div class="section-title">Anúncio pronto para o Mercado Livre</div>
+      <div class="ad-title-label">Título</div>
+      <div class="ad-title-value" id="adTitle">—</div>
+      <div class="ad-desc-label">Descrição</div>
+      <div class="ad-desc-value" id="adDesc">—</div>
+      <div class="copy-row">
+        <button class="copy-btn" data-copy="adTitle">Copiar título</button>
+        <button class="copy-btn" data-copy="adDesc">Copiar descrição</button>
+      </div>
+    </div>
+
+    <button class="save-monitor-btn" id="saveMonitorBtn" disabled>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12l7-7 7 7"/></svg>
+      Adicionar ao monitor de preços
+    </button>
+
+    <button class="reset-btn" id="resetBtn">← Analisar outra peça</button>
+  </div>
+
+</div>
+</div>
+
+<!-- ABA MONITOR -->
+<div class="tab-page" id="page-monitor">
+<div class="main">
+
+  <div class="monitor-header">
+    <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:16px;">Peças monitoradas</div>
+    <button class="refresh-all-btn" id="refreshAllBtn">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+      Atualizar todos
+    </button>
+  </div>
+
+  <div id="monitorEmpty" class="monitor-empty">
+    <div class="monitor-empty-icon">📊</div>
+    <div class="monitor-empty-title">Nenhuma peça monitorada ainda</div>
+    <div class="monitor-empty-sub">Analise uma peça e clique em<br>"Adicionar ao monitor de preços"</div>
+  </div>
+
+  <div id="monitorList"></div>
+
+</div>
+</div>
+
+<script type="module" src="src/js/app.js"></script>
+</body>
+</html>
